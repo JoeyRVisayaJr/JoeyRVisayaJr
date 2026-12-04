@@ -14,12 +14,23 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Fail in seconds (instead of retrying the full action for ~15min) when the PAT has expired
+      - name: Verify METRICS_TOKEN
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          gh api user --jq '.login' >/dev/null 2>&1 \
+            && echo "METRICS_TOKEN is valid" \
+            || { echo "::error::METRICS_TOKEN is invalid or expired - regenerate it at https://github.com/settings/tokens and update the repo secret"; exit 1; }
+
       - name: Generate Habits & Language Metrics
         uses: lowlighter/metrics@latest
         with:
           # Personal Access Token (Classic) used to fetch user-level activity across repos
           token: ${{ secrets.METRICS_TOKEN }}
           committer_token: ${{ secrets.GITHUB_TOKEN }}
+          # Don't retry 3x on auth failures (wastes ~15min of runner time)
+          retries: 1
           user: JoeyRVisayaJr
           template: classic
           base: ""
