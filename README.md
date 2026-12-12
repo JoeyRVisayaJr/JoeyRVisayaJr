@@ -30,7 +30,7 @@
   CS student at <b>University of Makati</b> (Expected 2027), focused on <b>web and mobile development</b>.
 </p>
 <p>
-  My current expertise lies in leading projects, requirement analysis, and frontend/UI-UX design and I'm currently adopting Matt Pocock's engineering skills for more structured AI-assisted development.
+  I'm a <b>fullstack developer</b> with expertise in <b>frontend development</b> and <b>UI/UX design</b>, and I'm also experienced in leading projects and requirement analysis. I'm currently adopting Matt Pocock's engineering skills for more structured AI-assisted development.
 </p>
 <p>
   I stay active across hackathons and student organizations to further expand my experience.
