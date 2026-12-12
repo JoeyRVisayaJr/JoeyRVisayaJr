@@ -14,15 +14,41 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      # Run the generator's steps directly instead of the composite action:
+      # its tag v1 (v1.1.0) pins actions/setup-node@v6.0.0, which resolves the
+      # absolute `node-version-file` path relative to the workspace and fails
+      # with "The specified node version file ... does not exist".
+      - name: Checkout activity graph generator
+        uses: actions/checkout@v5
+        with:
+          repository: maurodesouza/github-readme-activity-graph-action
+          ref: v1.1.0
+          path: .activity-graph-action
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.12.4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install generator dependencies
+        working-directory: .activity-graph-action
+        run: pnpm install --frozen-lockfile
 
       - name: Generate Activity Graph
-        uses: maurodesouza/github-readme-activity-graph-action@v1
-        with:
-          username: JoeyRVisayaJr
-          options: theme=github-compact&bg_color=000000&hide_border=true&color=8b949e&line=58a6ff&point=ffffff&area=true&area_color=1f6feb&radius=8
-          output_path: assets/activity-graph.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: .activity-graph-action
+        run: pnpm exec tsx src/index.js
+        env:
+          INPUT_USERNAME: JoeyRVisayaJr
+          INPUT_OPTIONS: theme=github-compact&bg_color=000000&hide_border=true&color=8b949e&line=58a6ff&point=ffffff&area=true&area_color=1f6feb&radius=8
+          INPUT_OUTPUT_PATH: assets/activity-graph.svg
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit and Push
         run: |
